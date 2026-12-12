@@ -1,0 +1,40 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Клієнт" as Client
+actor "Приймальник\nмайстерні" as Receptionist
+actor "Майстер" as Technician
+
+rectangle "ІС майстерні ремонту музичних інструментів" {
+  usecase "UC-01\nОформити та супроводити\nремонт інструмента" as UC01
+  usecase "Зареєструвати клієнта\nта інструмент" as UCRegister
+  usecase "Створити замовлення\nна ремонт" as UCOrder
+  usecase "Провести діагностику\nта оцінити ремонт" as UCDiagnose
+  usecase "Погодити умови\nремонту" as UCApprove
+  usecase "Виконати роботи\nта зафіксувати їх" as UCWork
+  usecase "Зафіксувати використані\nкомплектуючі" as UCParts
+  usecase "Перевірити якість\nремонту" as UCQuality
+  usecase "Видати інструмент\nклієнту" as UCHandover
+  usecase "Уточнити контактні\nдані" as UCCorrect
+  usecase "Усунути недоліки\nпісля перевірки" as UCRework
+}
+
+Receptionist -- UC01
+Client -- UC01
+Technician -- UC01
+
+UC01 ..> UCRegister : <<include>>
+UC01 ..> UCOrder : <<include>>
+UC01 ..> UCDiagnose : <<include>>
+UC01 ..> UCApprove : <<include>>
+UC01 ..> UCWork : <<include>>
+UCWork ..> UCParts : <<include>>
+UC01 ..> UCQuality : <<include>>
+UC01 ..> UCHandover : <<include>>
+
+UCCorrect ..> UCRegister : <<extend>>\n[дані некоректні]
+UCRework ..> UCQuality : <<extend>>\n[перевірку не пройдено]
+
+@enduml

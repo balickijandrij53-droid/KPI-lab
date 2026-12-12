@@ -30,10 +30,10 @@ UC01 ..> UCOrder : <<include>>
 UC01 ..> UCDiagnose : <<include>>
 UC01 ..> UCApprove : <<include>>
 UC01 ..> UCWork : <<include>>
-UCWork ..> UCParts : <<include>>
 UC01 ..> UCQuality : <<include>>
 UC01 ..> UCHandover : <<include>>
 
+UCParts ..> UCWork : <<extend>>\n[комплектуючі потрібні]
 UCCorrect ..> UCRegister : <<extend>>\n[дані некоректні]
 UCRework ..> UCQuality : <<extend>>\n[перевірку не пройдено]
 

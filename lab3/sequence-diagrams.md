@@ -98,11 +98,11 @@ sequenceDiagram
     deactivate OR
     UI-->>Receptionist: Показати підтвердження
     deactivate UI
-\`\`\`
+```
 
 ## S2 — Повторний клієнт не створюється вдруге
 
-\`\`\`mermaid
+```mermaid
 sequenceDiagram
     autonumber
     actor Receptionist as Приймальник
@@ -117,7 +117,7 @@ sequenceDiagram
     activate Flow
     Flow->>CR: Знайти Client за телефоном
     activate CR
-    CR-->>Flow: Наявний clientId
+    CR-->>Flow: Результат пошуку клієнта
     alt Клієнта знайдено
         Note over Flow,CR: Використати наявний Client
         Flow->>IR: Отримати інструмент цього клієнта
@@ -135,15 +135,15 @@ sequenceDiagram
     activate OR
     OR-->>Flow: orderId
     deactivate OR
-    Flow-->>UI: Замовлення пов'язане з наявним Client
+    Flow-->>UI: Замовлення пов'язане з вибраним Client
     deactivate Flow
-    UI-->>Receptionist: Показати нове замовлення без дубля
+    UI-->>Receptionist: Показати нове замовлення
     deactivate UI
-\`\`\`
+```
 
 ## S3 — Відсутній або некоректний телефон
 
-\`\`\`mermaid
+```mermaid
 sequenceDiagram
     autonumber
     actor Receptionist as Приймальник
@@ -169,11 +169,11 @@ sequenceDiagram
     UI-->>Receptionist: Показати помилку поля телефону
     Note over UI,OR: Instrument і RepairOrder не створюються
     deactivate UI
-\`\`\`
+```
 
 ## S4 — Клієнт відмовляється від запропонованого ремонту
 
-\`\`\`mermaid
+```mermaid
 sequenceDiagram
     autonumber
     actor Client as Клієнт
@@ -206,13 +206,13 @@ sequenceDiagram
         Flow-->>UI: Дозволити перехід до виконання
     end
     deactivate Flow
-    UI-->>Receptionist: Показати, що ремонт не розпочато
+    UI-->>Receptionist: Показати результат погодження
     deactivate UI
-\`\`\`
+```
 
 ## S5 — Недостатній залишок комплектуючої
 
-\`\`\`mermaid
+```mermaid
 sequenceDiagram
     autonumber
     actor Technician as Майстер
@@ -234,7 +234,7 @@ sequenceDiagram
     activate PR
     PR->>Part: Прочитати stockQuantity
     activate Part
-    Part-->>PR: Залишок менший за потрібну кількість
+    Part-->>PR: Поточний залишок
     deactivate Part
     alt Залишку недостатньо
         PR-->>Flow: Відмова — недостатній залишок
@@ -249,14 +249,14 @@ sequenceDiagram
     deactivate PR
     Flow-->>UI: Показати результат перевірки
     deactivate Flow
-    UI-->>Technician: Повідомити про нестачу
-    Note over UI,OR: Замовлення не переходить у ready
+    UI-->>Technician: Показати результат обліку комплектуючої
+    Note over UI,OR: При нестачі замовлення не переходить у ready
     deactivate UI
-\`\`\`
+```
 
 ## S6 — Ремонт не проходить контроль якості з першого разу
 
-\`\`\`mermaid
+```mermaid
 sequenceDiagram
     autonumber
     actor Technician as Майстер
@@ -305,11 +305,11 @@ sequenceDiagram
     deactivate Flow
     UI-->>Technician: Показати підсумковий статус ready
     deactivate UI
-\`\`\`
+```
 
 ## S7 — Діагноз не встановлено
 
-\`\`\`mermaid
+```mermaid
 sequenceDiagram
     autonumber
     actor Technician as Майстер
@@ -343,6 +343,6 @@ sequenceDiagram
     end
     deactivate Flow
     UI-->>Technician: Показати результат діагностики
-    UI-->>Receptionist: Передати інформацію про невстановлений діагноз
+    UI-->>Receptionist: Передати результат діагностики
     deactivate UI
-\`\`\`
+```

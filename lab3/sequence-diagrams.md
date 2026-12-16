@@ -22,19 +22,19 @@ sequenceDiagram
     activate UI
     UI->>Flow: Оформити приймання
     activate Flow
-    Flow->>CR: Знайти клієнта за телефоном
+    Flow->>CR: findClientByPhone(phone)
     activate CR
     CR-->>Flow: Клієнта не знайдено
     deactivate CR
-    Flow->>CR: Створити Client
+    Flow->>CR: createClient(phone, name)
     activate CR
     CR-->>Flow: clientId
     deactivate CR
-    Flow->>IR: Зберегти Instrument власника
+    Flow->>IR: saveInstrument(clientId, category, condition)
     activate IR
     IR-->>Flow: instrumentId
     deactivate IR
-    Flow->>OR: Створити RepairOrder(received)
+    Flow->>OR: createOrder(instrumentId, received)
     activate OR
     OR-->>Flow: orderId, status=received
     deactivate OR
@@ -46,7 +46,7 @@ sequenceDiagram
     activate UI
     UI->>Flow: Зберегти діагноз
     activate Flow
-    Flow->>OR: Оновити діагноз, status=diagnosed
+    Flow->>OR: saveDiagnosis(orderId, diagnosis, estimate)
     activate OR
     OR-->>Flow: Дані збережено
     deactivate OR
@@ -56,46 +56,76 @@ sequenceDiagram
     deactivate UI
     Receptionist->>Client: Повідомити діагноз і вартість
     Client-->>Receptionist: Погоджую ремонт
+    Receptionist->>UI: Зафіксувати згоду
+    activate UI
+    UI->>Flow: recordApproval(orderId, approved)
+    activate Flow
+    Flow->>OR: saveApproval(orderId, approved)
+    activate OR
+    OR-->>Flow: saved
+    deactivate OR
+    Flow-->>UI: approved
+    deactivate Flow
+    UI-->>Receptionist: Згоду збережено
+    deactivate UI
     Technician->>UI: Зафіксувати виконання робіт
     activate UI
     UI->>Flow: Почати ремонт
     activate Flow
-    Flow->>WR: Створити WorkRecord
+    Flow->>OR: getApproval(orderId)
+    activate OR
+    OR-->>Flow: approved
+    deactivate OR
+    Flow->>OR: setStatus(orderId, in_progress)
+    activate OR
+    OR-->>Flow: updated
+    deactivate OR
+    Flow->>WR: createWorkRecord(orderId, technicianId, description)
     activate WR
     WR-->>Flow: workRecordId
     deactivate WR
     opt Під час ремонту потрібні комплектуючі
-        Flow->>PR: Перевірити Part і записати RepairPartUsage
+        Flow->>PR: recordPartUsage(orderId, partId, quantity)
         activate PR
+        PR->>Part: decrementStock(quantity)
+        activate Part
+        Part-->>PR: updated
+        deactivate Part
         PR-->>Flow: Використання зафіксовано
         deactivate PR
     end
-    Flow->>OR: Встановити status=in_progress
+    Flow->>OR: setStatus(orderId, quality_check)
     activate OR
-    OR-->>Flow: Статус оновлено
-    deactivate OR
-    Flow->>OR: Передати на quality_check
     OR-->>Flow: status=quality_check
+    deactivate OR
     Flow-->>UI: Роботи завершені
     deactivate Flow
     UI-->>Technician: Показати для контролю якості
     deactivate UI
     Technician->>UI: Зафіксувати успішний контроль
     activate UI
-    UI->>OR: Встановити status=ready
+    UI->>Flow: setStatus(orderId, ready)
+    activate Flow
+    Flow->>OR: setStatus(orderId, ready)
     activate OR
-    OR-->>UI: status=ready
+    OR-->>Flow: status=ready
     deactivate OR
+    Flow-->>UI: result
+    deactivate Flow
     UI-->>Receptionist: Інструмент готовий
     deactivate UI
     Receptionist->>Client: Видати інструмент
     Client-->>Receptionist: Приймає інструмент
     Receptionist->>UI: Підтвердити видачу
     activate UI
-    UI->>OR: Встановити handed_over і дату видачі
+    UI->>Flow: handover(orderId, date)
+    activate Flow
+    Flow->>OR: handover(orderId, date)
     activate OR
-    OR-->>UI: Видачу зафіксовано
+    OR-->>Flow: Видачу зафіксовано
     deactivate OR
+    Flow-->>UI: result
+    deactivate Flow
     UI-->>Receptionist: Показати підтвердження
     deactivate UI
 ```
@@ -115,23 +145,25 @@ sequenceDiagram
     activate UI
     UI->>Flow: Оформити замовлення
     activate Flow
-    Flow->>CR: Знайти Client за телефоном
+    Flow->>CR: findClientByPhone(phone)
     activate CR
     CR-->>Flow: Результат пошуку клієнта
     alt Клієнта знайдено
         Note over Flow,CR: Використати наявний Client
-        Flow->>IR: Отримати інструмент цього клієнта
+        Flow->>IR: findInstrument(clientId)
         activate IR
         IR-->>Flow: instrumentId та ownerClientId
         deactivate IR
     else Клієнта не знайдено
-        Flow->>CR: Створити Client
+        Flow->>CR: createClient(phone, name)
         CR-->>Flow: Новий clientId
-        Flow->>IR: Зареєструвати Instrument
+        Flow->>IR: saveInstrument(clientId, category, condition)
+        activate IR
         IR-->>Flow: instrumentId
+        deactivate IR
     end
     deactivate CR
-    Flow->>OR: Створити RepairOrder(received)
+    Flow->>OR: createOrder(instrumentId, received)
     activate OR
     OR-->>Flow: orderId
     deactivate OR
@@ -156,7 +188,7 @@ sequenceDiagram
     activate UI
     UI->>Flow: Перевірити та зареєструвати клієнта
     activate Flow
-    Flow->>CR: Перевірити обов'язковий телефон
+    Flow->>CR: validatePhone(phone)
     activate CR
     alt Телефон відсутній
         CR-->>Flow: Помилка — телефон не задано
@@ -183,10 +215,14 @@ sequenceDiagram
     participant OR as Репозиторій замовлень
     Receptionist->>UI: Відкрити діагностоване замовлення
     activate UI
-    UI->>OR: Отримати RepairOrder
+    UI->>Flow: findOrder(orderId)
+    activate Flow
+    Flow->>OR: findOrder(orderId)
     activate OR
-    OR-->>UI: status=diagnosed, діагноз та оцінка
+    OR-->>Flow: status=diagnosed, діагноз та оцінка
     deactivate OR
+    Flow-->>UI: result
+    deactivate Flow
     UI-->>Receptionist: Показати результат діагностики
     deactivate UI
     Receptionist->>Client: Повідомити діагноз і вартість
@@ -196,13 +232,21 @@ sequenceDiagram
     UI->>Flow: Обробити результат погодження
     activate Flow
     alt Клієнт відмовився
-        Flow->>OR: Перевірити поточний статус
+        Flow->>OR: getStatus(orderId)
         activate OR
         OR-->>Flow: status=diagnosed
         deactivate OR
-        Note over Flow,OR: Не встановлювати in_progress; статусу відмови немає
+        Flow->>OR: saveApproval(orderId, rejected)
+        activate OR
+        OR-->>Flow: saved
+        deactivate OR
+        Note over Flow,OR: Статус залишається diagnosed
         Flow-->>UI: Передати факт відмови приймальнику
     else Клієнт погодив ремонт
+        Flow->>OR: saveApproval(orderId, approved)
+        activate OR
+        OR-->>Flow: saved
+        deactivate OR
         Flow-->>UI: Дозволити перехід до виконання
     end
     deactivate Flow
@@ -226,13 +270,13 @@ sequenceDiagram
     activate UI
     UI->>Flow: Зафіксувати використання
     activate Flow
-    Flow->>OR: Перевірити статус замовлення
+    Flow->>OR: getStatus(orderId)
     activate OR
     OR-->>Flow: status=in_progress
     deactivate OR
-    Flow->>PR: Перевірити доступний залишок
+    Flow->>PR: recordPartUsage(orderId, partId, quantity)
     activate PR
-    PR->>Part: Прочитати stockQuantity
+    PR->>Part: getStockQuantity()
     activate Part
     Part-->>PR: Поточний залишок
     deactivate Part
@@ -240,10 +284,14 @@ sequenceDiagram
         PR-->>Flow: Відмова — недостатній залишок
         Note over PR,Usage: RepairPartUsage не створюється; залишок не змінюється
     else Залишку достатньо
-        PR->>Usage: Створити RepairPartUsage
+        PR->>Usage: createUsage(orderId, partId, quantity, price)
         activate Usage
-        Usage-->>PR: usageId
+        Usage-->>PR: orderId, partId
         deactivate Usage
+        PR->>Part: decrementStock(quantity)
+        activate Part
+        Part-->>PR: updated
+        deactivate Part
         PR-->>Flow: Використання зафіксовано
     end
     deactivate PR
@@ -266,10 +314,14 @@ sequenceDiagram
     participant WR as Сервіс робіт
     Technician->>UI: Відкрити замовлення на контроль
     activate UI
-    UI->>OR: Отримати замовлення
+    UI->>Flow: findOrder(orderId)
+    activate Flow
+    Flow->>OR: findOrder(orderId)
     activate OR
-    OR-->>UI: status=quality_check
+    OR-->>Flow: status=quality_check
     deactivate OR
+    Flow-->>UI: result
+    deactivate Flow
     UI-->>Technician: Показати дані ремонту
     deactivate UI
     Technician->>UI: Зафіксувати результат перевірки
@@ -277,29 +329,48 @@ sequenceDiagram
     UI->>Flow: Обробити результат контролю
     activate Flow
     alt Виявлено недоліки
-        Flow->>OR: Повернути status=in_progress
+        Flow->>OR: setStatus(orderId, in_progress)
         activate OR
         OR-->>Flow: Статус оновлено
         deactivate OR
         Flow-->>UI: Передати перелік недоліків
         UI-->>Technician: Показати недоліки
-        loop Повторне усунення недоліків і перевірка
+        loop Поки контроль не пройдено
             Technician->>UI: Зафіксувати виправлення
-            UI->>WR: Додати WorkRecord
+            UI->>Flow: createWorkRecord(orderId, technicianId, description)
+            Flow->>WR: createWorkRecord(orderId, technicianId, description)
             activate WR
-            WR-->>UI: Запис збережено
+            WR-->>Flow: Запис збережено
             deactivate WR
-            UI->>OR: Повторно передати на quality_check
-            OR-->>UI: status=quality_check
+            Flow-->>UI: result
+            UI->>Flow: setStatus(orderId, quality_check)
+            Flow->>OR: setStatus(orderId, quality_check)
+            activate OR
+            OR-->>Flow: status=quality_check
+            deactivate OR
+            Flow-->>UI: result
             Technician->>UI: Перевірити результат повторно
+            UI->>Flow: checkQuality(orderId, result)
+            alt Недоліки залишилися
+                Flow->>OR: setStatus(orderId, in_progress)
+                activate OR
+                OR-->>Flow: updated
+                deactivate OR
+            else Контроль пройдено
+                Note over Flow: Вийти з циклу
+            end
         end
         UI->>Flow: Підтвердити успішний контроль
-        Flow->>OR: Встановити status=ready
+        Flow->>OR: setStatus(orderId, ready)
+        activate OR
         OR-->>Flow: status=ready
+        deactivate OR
         Flow-->>UI: Замовлення готове
     else Недоліків не виявлено
-        Flow->>OR: Встановити status=ready
+        Flow->>OR: setStatus(orderId, ready)
+        activate OR
         OR-->>Flow: status=ready
+        deactivate OR
         Flow-->>UI: Замовлення готове
     end
     deactivate Flow
@@ -319,10 +390,14 @@ sequenceDiagram
     participant OR as Репозиторій замовлень
     Technician->>UI: Відкрити замовлення для діагностики
     activate UI
-    UI->>OR: Отримати RepairOrder
+    UI->>Flow: findOrder(orderId)
+    activate Flow
+    Flow->>OR: findOrder(orderId)
     activate OR
-    OR-->>UI: status=received
+    OR-->>Flow: status=received
     deactivate OR
+    Flow-->>UI: result
+    deactivate Flow
     UI-->>Technician: Показати дані інструмента
     deactivate UI
     Technician->>UI: Причину несправності не встановлено
@@ -330,15 +405,17 @@ sequenceDiagram
     UI->>Flow: Завершити діагностику без діагнозу
     activate Flow
     alt Діагноз не встановлено
-        Flow->>OR: Перевірити поточний статус
+        Flow->>OR: getStatus(orderId)
         activate OR
         OR-->>Flow: status=received
         deactivate OR
         Note over Flow,OR: Не зберігати непідтверджений діагноз та оцінку
         Flow-->>UI: Повернути результат «діагноз не встановлено»
     else Діагноз встановлено
-        Flow->>OR: Зберегти діагноз та оцінку; status=diagnosed
+        Flow->>OR: saveDiagnosis(orderId, diagnosis, estimate)
+        activate OR
         OR-->>Flow: Дані збережено
+        deactivate OR
         Flow-->>UI: Діагностику завершено
     end
     deactivate Flow

@@ -1,40 +1,30 @@
 @startuml
 left to right direction
-skinparam packageStyle rectangle
-skinparam shadowing false
-
-actor "Клієнт" as Client
-actor "Приймальник\nмайстерні" as Receptionist
-actor "Майстер" as Technician
-
-rectangle "ІС майстерні ремонту музичних інструментів" {
-  usecase "UC-01\nОформити та супроводити\nремонт інструмента" as UC01
-  usecase "Зареєструвати клієнта\nта інструмент" as UCRegister
-  usecase "Створити замовлення\nна ремонт" as UCOrder
-  usecase "Провести діагностику\nта оцінити ремонт" as UCDiagnose
-  usecase "Погодити умови\nремонту" as UCApprove
-  usecase "Виконати роботи\nта зафіксувати їх" as UCWork
-  usecase "Зафіксувати використані\nкомплектуючі" as UCParts
-  usecase "Перевірити якість\nремонту" as UCQuality
-  usecase "Видати інструмент\nклієнту" as UCHandover
-  usecase "Уточнити контактні\nдані" as UCCorrect
-  usecase "Усунути недоліки\nпісля перевірки" as UCRework
+actor "Клієнт" as C
+actor "Працівник майстерні" as E
+actor "Приймальник" as R
+actor "Майстер" as T
+E <|-- R
+E <|-- T
+rectangle "ІС майстерні" {
+usecase "Переглянути замовлення" as V
+usecase "UC-01: Супроводити ремонт" as U
+usecase "Прийняти інструмент" as A
+usecase "Зафіксувати погодження" as P
+usecase "Провести діагностику" as D
+usecase "Виконати ремонт" as W
+usecase "Зафіксувати комплектуючі" as S
+usecase "Перевірити якість" as Q
+usecase "Видати інструмент" as H
 }
-
-Receptionist -- UC01
-Client -- UC01
-Technician -- UC01
-
-UC01 ..> UCRegister : <<include>>
-UC01 ..> UCOrder : <<include>>
-UC01 ..> UCDiagnose : <<include>>
-UC01 ..> UCApprove : <<include>>
-UC01 ..> UCWork : <<include>>
-UC01 ..> UCQuality : <<include>>
-UC01 ..> UCHandover : <<include>>
-
-UCParts ..> UCWork : <<extend>>\n[комплектуючі потрібні]
-UCCorrect ..> UCRegister : <<extend>>\n[дані некоректні]
-UCRework ..> UCQuality : <<extend>>\n[перевірку не пройдено]
-
+E -- V
+R -- U
+R -- A
+R -- P
+C -- P
+R -- H
+T -- D
+T -- W
+T -- Q
+S ..> W : <<extend>>\n[потрібні комплектуючі]
 @enduml

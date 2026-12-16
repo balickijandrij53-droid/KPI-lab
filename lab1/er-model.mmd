@@ -7,26 +7,26 @@ erDiagram
     PART ||--o{ REPAIR_PART_USAGE : is_used_by
 
     CLIENT {
-        string client_id PK
+        string client_id
         string full_name
-        string phone UK
+        string phone
         string email
         datetime created_at
     }
 
     INSTRUMENT {
-        string instrument_id PK
-        string owner_client_id FK
+        string instrument_id
+
         string category
         string manufacturer
         string model_name
-        string serial_number UK
+        string serial_number
         string received_condition
     }
 
     REPAIR_ORDER {
-        string order_id PK
-        string instrument_id FK
+        string order_id
+
         string diagnosis
         string status
         decimal estimated_price
@@ -36,7 +36,7 @@ erDiagram
     }
 
     TECHNICIAN {
-        string technician_id PK
+        string technician_id
         string full_name
         string specialization
         string phone
@@ -44,9 +44,8 @@ erDiagram
     }
 
     WORK_RECORD {
-        string work_record_id PK
-        string order_id FK
-        string technician_id FK
+        string work_record_id
+
         string description
         datetime started_at
         datetime finished_at
@@ -54,17 +53,16 @@ erDiagram
     }
 
     PART {
-        string part_id PK
+        string part_id
         string name
-        string sku UK
+        string sku
         decimal unit_price
         integer stock_quantity
     }
 
     REPAIR_PART_USAGE {
-        string usage_id PK
-        string order_id FK
-        string part_id FK
+        string usage_id
+
         integer quantity
         decimal unit_price_at_usage
     }

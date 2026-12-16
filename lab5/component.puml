@@ -1,0 +1,26 @@
+@startuml
+skinparam componentStyle uml2
+actor "Приймальник" as R
+actor "Майстер" as T
+rectangle "Система майстерні" {
+component "UI" as UI
+component "API / координатор" as API
+component "Сервіс ремонту" as S
+component "Data Access" as D
+database "БД" as DB
+interface "IOrderAPI" as I1
+interface "IRepair" as I2
+interface "IRepository" as I3
+interface "ISQL" as I4
+UI ..> I1 : requires
+API -- I1 : provides
+API ..> I2 : requires
+S -- I2 : provides
+S ..> I3 : requires
+D -- I3 : provides
+D ..> I4 : requires
+DB -- I4 : provides
+}
+R --> UI
+T --> UI
+@enduml

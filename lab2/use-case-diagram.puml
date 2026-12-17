@@ -29,4 +29,7 @@ T -- D
 T -- W
 T -- Q
 S ..> W : <<extend>>\n[потрібні комплектуючі]
+R -- UC_Warranty
+UC_Warranty ..> A : <<extend>>
+H ..> UC_Accessories : <<include>>
 @enduml

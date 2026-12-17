@@ -418,6 +418,32 @@ sequenceDiagram
         deactivate OR
         Flow-->>UI: Діагностику завершено
     end
+    ## S8 - Термін гарантії закінчився
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Client as Клієнт
+    actor Receptionist as Приймальник
+    participant UI as Інтерфейс майстерні
+    participant Flow as Координатор замовлення
+    participant OR as Репозиторій замовлень
+
+    Client->>Receptionist: Повторне звернення
+    Receptionist->>UI: Перевірити гарантію
+    UI->>Flow: checkWarranty(orderId)
+    Flow->>OR: getWarrantyDate(orderId)
+    OR-->>Flow: warranty_until
+
+    alt Гарантія закінчилася
+        Flow-->>UI: Гарантія недійсна
+        UI-->>Receptionist: Запропонувати платний ремонт
+        Receptionist->>Client: Пропонує звичайний платний ремонт
+    else Термін гарантії ще діє
+        Flow-->>UI: Потрібна перевірка причини несправності
+        UI-->>Receptionist: Направити на діагностику
+    end
+```
     ## S9 - Відсутній аксесуар під час видачі
 
 ```mermaid

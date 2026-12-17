@@ -1,6 +1,7 @@
 erDiagram
     CLIENT ||--o{ INSTRUMENT : owns
     INSTRUMENT ||--o{ REPAIR_ORDER : has
+REPAIR_ORDER |o..o{ REPAIR_ORDER : warranty_followup
     REPAIR_ORDER ||--o{ WORK_RECORD : contains
     TECHNICIAN ||--o{ WORK_RECORD : performs
     REPAIR_ORDER ||--o{ REPAIR_PART_USAGE : uses
@@ -39,8 +40,8 @@ erDiagram
         string technician_id
         string full_name
         string specialization
-        string phone
-        boolean is_active
+        date warranty_until
+boolean is_warranty_repair
     }
 
     WORK_RECORD {

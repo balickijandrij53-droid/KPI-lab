@@ -1,0 +1,30 @@
+@startuml
+left to right direction
+actor "Клієнт" as C
+actor "Працівник майстерні" as E
+actor "Приймальник" as R
+actor "Майстер" as T
+E <|-- R
+E <|-- T
+rectangle "ІС майстерні" {
+usecase "Переглянути замовлення" as V
+usecase "UC-01: Супроводити ремонт" as U
+usecase "Прийняти інструмент" as A
+usecase "Зафіксувати погодження" as P
+usecase "Провести діагностику" as D
+usecase "Виконати ремонт" as W
+usecase "Зафіксувати комплектуючі" as S
+usecase "Перевірити якість" as Q
+usecase "Видати інструмент" as H
+}
+E -- V
+R -- U
+R -- A
+R -- P
+C -- P
+R -- H
+T -- D
+T -- W
+T -- Q
+S ..> W : <<extend>>\n[потрібні комплектуючі]
+@enduml

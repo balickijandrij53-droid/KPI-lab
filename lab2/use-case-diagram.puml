@@ -16,9 +16,9 @@ usecase "Виконати ремонт" as W
 usecase "Зафіксувати комплектуючі" as S
 usecase "Перевірити якість" as Q
 usecase "Видати інструмент" as H
-}
 usecase "Перевірити гарантію" as UC_Warranty
 usecase "Перевірити комплектність" as UC_Accessories
+}
 E -- V
 R -- U
 R -- A

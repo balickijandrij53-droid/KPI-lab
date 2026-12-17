@@ -1,0 +1,44 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Клієнт" as Client
+actor "Працівник майстерні" as Staff
+actor "Приймальник" as Receptionist
+actor "Майстер" as Technician
+actor "Керівник майстерні" as Manager
+
+Staff <|-- Receptionist
+Staff <|-- Technician
+Staff <|-- Manager
+
+rectangle "ІС майстерні ремонту музичних інструментів" {
+  usecase "Передати інструмент\nу ремонт" as UC1
+  usecase "Знайти або\nзареєструвати клієнта" as UC1a
+  usecase "Зафіксувати інструмент\nта його стан" as UC1b
+  usecase "Створити замовлення" as UC1c
+  usecase "Переглянути стан\nзамовлення" as UC2
+  usecase "Провести діагностику" as UC3
+  usecase "Призначити майстра" as UC4
+  usecase "Зафіксувати виконану\nроботу" as UC5
+  usecase "Зафіксувати використані\nкомплектуючі" as UC6
+  usecase "Передати готовий\nінструмент клієнту" as UC7
+}
+
+Client -- UC1
+Client -- UC2
+Receptionist -- UC1
+Receptionist -- UC7
+Technician -- UC3
+Technician -- UC5
+Technician -- UC6
+Manager -- UC4
+
+UC1 .> UC1a : <<include>>
+UC1 .> UC1b : <<include>>
+UC1 .> UC1c : <<include>>
+UC2 .> UC1 : <<extend>>\n[замовлення вже існує]
+UC6 .> UC5 : <<extend>>\n[під час роботи потрібні деталі]
+UC7 .> UC2 : <<include>>
+
+@enduml

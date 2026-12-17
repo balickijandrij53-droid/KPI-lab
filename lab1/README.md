@@ -1,83 +1,43 @@
-# Лабораторна робота №1. Домен і модель даних
+# DEFENSE. Лабораторна робота №1
 
-Майстерня реставрації та ремонту музичних інструментів.
+## Предметна область
 
-- [Специфікація](spec.md)
-- [ER-модель Mermaid](er-model.mmd)
-- [ADR](ADR.md)
-- [Аудит](audit.md)
-- [DEFENSE](DEFENSE.md)
-- [Використання AI](ai/README.md)
+Для роботи обрано майстерню з ремонту та реставрації музичних інструментів. Основна задача системи полягає в обліку клієнтів, інструментів, замовлень на ремонт, майстрів та використаних комплектуючих.
 
-Рендер моделі доступний нижче через Mermaid у GitHub.
+## Чому обрано такі сутності
 
-```mermaid
-erDiagram
-    CLIENT ||--o{ INSTRUMENT : owns
-    INSTRUMENT ||--o{ REPAIR_ORDER : has
-    REPAIR_ORDER ||--o{ WORK_RECORD : contains
-    TECHNICIAN ||--o{ WORK_RECORD : performs
-    REPAIR_ORDER ||--o{ REPAIR_PART_USAGE : uses
-    PART ||--o{ REPAIR_PART_USAGE : is_used_by
+- Client зберігає інформацію про клієнта.
+- Instrument містить інформацію про музичний інструмент.
+- RepairOrder відповідає за замовлення на ремонт.
+- Technician містить інформацію про майстра.
+- WorkRecord зберігає інформацію про виконані роботи.
+- Part відповідає за облік комплектуючих.
+- RepairPartUsage показує, які комплектуючі використано під час ремонту.
 
-    CLIENT {
-        string client_id
-        string full_name
-        string phone
-        string email
-        datetime created_at
-    }
+## Основні рішення
 
-    INSTRUMENT {
-        string instrument_id
+Один клієнт може мати декілька інструментів. Для одного інструмента можна створювати декілька замовлень у різний час.
 
-        string category
-        string manufacturer
-        string model_name
-        string serial_number
-        string received_condition
-    }
+Виконані роботи винесено в окрему сутність, оскільки над одним замовленням можуть працювати різні майстри.
 
-    REPAIR_ORDER {
-        string order_id
+Для нового замовлення допускається відсутність записів про виконані роботи, адже ремонт ще міг не розпочатися. Тому використовується кардинальність 0..*.
 
-        string diagnosis
-        string status
-        decimal estimated_price
-        decimal final_price
-        datetime created_at
-        datetime handed_over_at
-    }
+Комплектуючі також винесено окремо, щоб не дублювати інформацію про них у кожному замовленні.
 
-    TECHNICIAN {
-        string technician_id
-        string full_name
-        string specialization
-        string phone
-        boolean is_active
-    }
+## Використання AI
 
-    WORK_RECORD {
-        string work_record_id
+Під час виконання лабораторної використовував ChatGPT для побудови моделі даних, пояснення зв'язків між сутностями, підготовки документації та пошуку помилок.
 
-        string description
-        datetime started_at
-        datetime finished_at
-        decimal labor_cost
-    }
+AI також допомагав із підготовкою файлів і роботою з GitHub.
 
-    PART {
-        string part_id
-        string name
-        string sku
-        decimal unit_price
-        integer stock_quantity
-    }
+## Що було уточнено після відгуку
 
-    REPAIR_PART_USAGE {
-        string usage_id
+1. Кардинальність WorkRecord. Нове замовлення може ще не містити виконаних робіт.
+2. Збереження погодження клієнта. Для подальшого розвитку моделі обрано окремий атрибут approval_state.
+3. Контроль залишків комплектуючих. Необхідно передбачити перевірку доступної кількості перед списанням.
 
-        integer quantity
-        decimal unit_price_at_usage
-    }
-```
+Окремий атрибут approval_state дозволяє відрізняти очікування рішення клієнта, погодження та відмову, не змінюючи основні статуси ремонту.
+
+## Висновок
+
+У результаті роботи отримано модель даних майстерні, яка описує основні сутності та зв'язки між ними. Ця модель використовується як основа для наступних лабораторних робіт.

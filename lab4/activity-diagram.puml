@@ -1,0 +1,67 @@
+@startuml
+start
+:Приймальник вводить дані;
+if (Телефон коректний?) then (так)
+else (ні)
+  :send signal: помилка телефону;
+  stop
+endif
+if (Client знайдено?) then (так)
+  :Використати Client;
+else (ні)
+  :Створити Client;
+endif
+:Вибрати або зареєструвати Instrument;
+:Створити RepairOrder: received;
+:Майстер виконує діагностику;
+if (Діагноз встановлено?) then (так)
+  :Зберегти діагноз та оцінку: diagnosed;
+else (ні)
+  :Залишити received;
+  stop
+endif
+:send signal: діагноз і вартість клієнту;
+:accept event: відповідь або тайм-аут 48 годин;
+if (Відповідь отримано?) then (так)
+else (ні)
+  :send signal: нагадування клієнту;
+  :Залишити diagnosed і pending;
+  stop
+endif
+if (Ремонт погоджено?) then (так)
+  :Зберегти approved;
+  :Встановити in_progress;
+else (ні)
+  :Зберегти rejected; залишити diagnosed;
+  stop
+endif
+repeat
+  if (Потрібні деталі?) then (так)
+    if (Залишку достатньо?) then (так)
+      :Записати RepairPartUsage і списати деталі;
+    else (ні)
+      :Відхилити запис; залишок незмінний;
+      :send signal: нестача деталей майстру;
+      stop
+    endif
+  endif
+  :Виконати роботи та записати WorkRecord;
+  :Встановити quality_check;
+  fork
+    :Майстер перевіряє якість;
+    :Передати результат контролю;
+  fork again
+    :Система перевіряє записи;
+    :Передати результат перевірки;
+  end fork
+  if (Обидві перевірки успішні?) then (так)
+    :Встановити ready;
+  else (ні)
+    :Повернути in_progress;
+    :send signal: недоліки майстру;
+  endif
+repeat while (Статус in_progress?) is (так) not (ні)
+:Приймальник видає інструмент;
+:Встановити handed_over і дату видачі;
+stop
+@enduml

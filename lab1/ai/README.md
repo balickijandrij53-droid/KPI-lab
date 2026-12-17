@@ -13,3 +13,5 @@
 я думаю що треба видалити `model.js`, `generate-report.js`, `package.json` ну і те що я згенерував  PDF-звіт окремим комітом (наприклад, `chore(lab1): remove out-of-scope scripts and PDF report`).
 
 давай виправим розбіжність у `spec.md` та `er-model.mmd`
+
+Прибери позначки `PK`, `FK`, `UK` з атрибутів сутностей та видали поле `usage_id` із `RepairPartUsag`

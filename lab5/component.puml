@@ -1,26 +1,55 @@
 @startuml
+left to right direction
 skinparam componentStyle uml2
+skinparam linetype ortho
 actor "Приймальник" as R
 actor "Майстер" as T
 rectangle "Система майстерні" {
-component "UI" as UI
-component "API / координатор" as API
-component "Сервіс ремонту" as S
-component "Data Access" as D
-database "БД" as DB
-interface "IOrderAPI" as I1
-interface "IRepair" as I2
-interface "IRepository" as I3
-interface "ISQL" as I4
-UI ..> I1 : requires
-API -- I1 : provides
-API ..> I2 : requires
-S -- I2 : provides
-S ..> I3 : requires
-D -- I3 : provides
-D ..> I4 : requires
-DB -- I4 : provides
+ component "Робоче місце приймальника" as UI1
+ component "Робоче місце майстра" as UI2
+ component "Координатор замовлення" as O
+ component "Сервіс клієнтів та інструментів" as C
+ component "Сервіс ремонту" as W
+ component "Сервіс комплектуючих" as P
+ component "Контроль якості" as Q
+ component "Доступ до даних" as D
+ database "База даних" as DB
+ interface "IReception" as IR
+ interface "ITechnician" as IT
+ interface "IClientInstrument" as IC
+ interface "IRepair" as IW
+ interface "IInventory" as IP
+ interface "IQuality" as IQ
+ interface "IClientRepository" as RC
+ interface "IOrderRepository" as RO
+ interface "IWorkRepository" as RW
+ interface "IPartRepository" as RP
+ interface "ISQL" as SQL
+ UI1 ..> IR
+ O -- IR
+ UI2 ..> IT
+ O -- IT
+ O ..> IC
+ C -- IC
+ O ..> IW
+ W -- IW
+ O ..> IP
+ P -- IP
+ O ..> IQ
+ Q -- IQ
+ C ..> RC
+ O ..> RO
+ W ..> RW
+ P ..> RP
+ Q ..> RW
+ Q ..> RP
+ D -- RC
+ D -- RO
+ D -- RW
+ D -- RP
+ D ..> SQL
+ DB -- SQL
 }
-R --> UI
-T --> UI
+R --> UI1
+T --> UI2
 @enduml

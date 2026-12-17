@@ -418,6 +418,30 @@ sequenceDiagram
         deactivate OR
         Flow-->>UI: Діагностику завершено
     end
+    ## S9 - Відсутній аксесуар під час видачі
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Receptionist as Приймальник
+    participant UI as Інтерфейс майстерні
+    participant Flow as Координатор замовлення
+    participant OR as Репозиторій замовлень
+
+    Receptionist->>UI: Перевірити комплектність
+    UI->>Flow: checkAccessories(orderId, actualAccessories)
+    Flow->>OR: getAccessories(orderId)
+    OR-->>Flow: Перелік прийнятих аксесуарів
+
+    alt Аксесуар відсутній
+        Flow-->>UI: Видачу заблоковано
+        UI-->>Receptionist: Усунути невідповідність
+        Note over Flow,OR: Статус залишається ready
+    else Комплектність підтверджено
+        Flow-->>UI: Видачу дозволено
+        UI-->>Receptionist: Можна видати інструмент
+    end
+```
     deactivate Flow
     UI-->>Technician: Показати результат діагностики
     UI-->>Receptionist: Передати результат діагностики

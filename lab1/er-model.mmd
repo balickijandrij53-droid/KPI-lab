@@ -1,7 +1,7 @@
 erDiagram
     CLIENT ||--o{ INSTRUMENT : owns
     INSTRUMENT ||--o{ REPAIR_ORDER : has
-REPAIR_ORDER |o..o{ REPAIR_ORDER : warranty_followup
+    REPAIR_ORDER |o..o{ REPAIR_ORDER : warranty_followup
     REPAIR_ORDER ||--o{ WORK_RECORD : contains
     TECHNICIAN ||--o{ WORK_RECORD : performs
     REPAIR_ORDER ||--o{ REPAIR_PART_USAGE : uses
@@ -17,7 +17,6 @@ REPAIR_ORDER |o..o{ REPAIR_ORDER : warranty_followup
 
     INSTRUMENT {
         string instrument_id
-
         string category
         string manufacturer
         string model_name
@@ -26,9 +25,10 @@ REPAIR_ORDER |o..o{ REPAIR_ORDER : warranty_followup
     }
 
     REPAIR_ORDER {
-string received_accessories
         string order_id
-
+        string received_accessories
+        date warranty_until
+        boolean is_warranty_repair
         string diagnosis
         string status
         decimal estimated_price
@@ -41,13 +41,12 @@ string received_accessories
         string technician_id
         string full_name
         string specialization
-        date warranty_until
-boolean is_warranty_repair
+        string phone
+        boolean is_active
     }
 
     WORK_RECORD {
         string work_record_id
-
         string description
         datetime started_at
         datetime finished_at
@@ -63,8 +62,6 @@ boolean is_warranty_repair
     }
 
     REPAIR_PART_USAGE {
-        string usage_id
-
         integer quantity
         decimal unit_price_at_usage
     }

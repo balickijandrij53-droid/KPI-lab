@@ -3,7 +3,12 @@
 Кожен блок — окрема діаграма для відповідного сценарію з lab2/scenarios.feature. Mermaid-діаграми відображаються в GitHub у режимі перегляду Markdown.
 
 ## S1 — Успішний ремонт від приймання до видачі
-
+Receptionist->>UI: Перевірити комплектність
+    UI->>Flow: checkAccessories(orderId, actualAccessories)
+    Flow->>OR: getAccessories(orderId)
+    OR-->>Flow: Перелік прийнятих аксесуарів
+    Flow-->>UI: Комплектність підтверджено
+    UI-->>Receptionist: Видачу дозволено
 ```mermaid
 sequenceDiagram
     autonumber
